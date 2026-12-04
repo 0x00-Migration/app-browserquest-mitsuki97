@@ -1,5 +1,5 @@
 {
-  "name": "my-app",
+  "name": "browserquest",
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,7 +8,19 @@
     "check": "acdev check"
   },
   "devDependencies": {
-    "@acde/api": "https://pkgs.dopame.ai/acdev/0.1.3/acde-api-0.1.3.tar.gz"
+    "@acde/api": "https://pkgs.dopame.ai/acdev/0.1.3/acde-api-0.1.3.tar.gz",
+    "bison": "^1.1.1",
+    "log": "^6.3.2",
+    "sanitizer": "^0.1.3",
+    "underscore": "^1.13.8",
+    "ws": "^8.23.1"
   },
-  "packageManager": "bun@1.4.5"
+  "packageManager": "bun@1.4.5",
+  "dependencies": {
+    "bison": "^1.1.1",
+    "log": "^6.3.2",
+    "sanitizer": "^0.1.3",
+    "underscore": "^1.13.8",
+    "ws": "^8.23.1"
+  }
 }
