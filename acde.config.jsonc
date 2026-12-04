@@ -12,7 +12,31 @@
   "entry": "index.html",
   "size": [1024, 768],
   "multiple": true,
-  "backend": { "entry": "server.ts", "port": 3000, "files": ["server", "shared"] },
+  "backend": {
+    "entry": "server.ts",
+    "port": 3000,
+    "files": [
+      "server",
+      "shared",
+      "node_modules/bison",
+      "node_modules/d",
+      "node_modules/duration",
+      "node_modules/es5-ext",
+      "node_modules/es6-iterator",
+      "node_modules/es6-symbol",
+      "node_modules/esniff",
+      "node_modules/event-emitter",
+      "node_modules/ext",
+      "node_modules/log",
+      "node_modules/next-tick",
+      "node_modules/sanitizer",
+      "node_modules/sprintf-kit",
+      "node_modules/type",
+      "node_modules/underscore",
+      "node_modules/uni-global",
+      "node_modules/ws"
+    ]
+  },
   // capabilities: the system features the app uses. "fs": true gives the app's private folder and the folders the user
   // picks for it; name public places in fs.roots, and declaring one is what gives the app access to it:
   // "fs": { "roots": ["documents"] }

@@ -8,9 +8,10 @@
     "check": "acdev check"
   },
   "devDependencies": {
-    "@acde/api": "https://pkgs.dopame.ai/acdev/0.1.3/acde-api-0.1.3.tar.gz"
+    "@acde/api": "file:./.acde-sdk"
   },
   "packageManager": "bun@1.4.5",
+  "acdeSdkVersion": "1.2.3",
   "dependencies": {
     "bison": "^1.1.1",
     "log": "^6.3.2",
