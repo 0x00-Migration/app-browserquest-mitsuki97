@@ -17,7 +17,10 @@ Formulas.dmg = function(weaponLevel, armorLevel) {
 };
 
 Formulas.hp = function(armorLevel) {
-    var hp = 80 + ((armorLevel - 1) * 30);
+    // Guard against a missing/invalid armor level: NaN serializes as null over
+    // the wire and the client treats null hitPoints as an instant death.
+    var level = (typeof armorLevel === "number" && isFinite(armorLevel) && armorLevel > 0) ? armorLevel : 1;
+    var hp = 80 + ((level - 1) * 30);
     return hp;
 };
 

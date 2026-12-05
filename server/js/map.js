@@ -45,7 +45,17 @@ module.exports = cls.Class.extend({
     },
 
     ready: function(f) {
-    	this.ready_func = f;
+        this.ready_func = f;
+        // The map file is read synchronously, so initMap() (and therefore the
+        // ready callback) may have run before this handler was registered.
+        // Upstream read the file asynchronously and never hit that ordering.
+        // Call the handler now when the map is already loaded, otherwise zone
+        // groups, the collision grid, mobs and chests are never initialised —
+        // multiplayer chat/movement and combat all silently break.
+        if(this.isLoaded && !this.ready_called) {
+            this.ready_called = true;
+            f();
+        }
     },
 
     tileIndexToGridPosition: function(tileNum) {
@@ -91,11 +101,22 @@ module.exports = cls.Class.extend({
     },
 
     isOutOfBounds: function(x, y) {
+        // Non-numeric coordinates (NaN/undefined) must count as out of bounds;
+        // otherwise they reach this.grid[y][x] and crash the server.
+        if(typeof x !== "number" || typeof y !== "number" || !isFinite(x) || !isFinite(y)) {
+            return true;
+        }
         return x <= 0 || x >= this.width || y <= 0 || y >= this.height;
     },
 
     isColliding: function(x, y) {
         if(this.isOutOfBounds(x, y)) {
+            return false;
+        }
+        // The collision grid may not be generated yet, and a malformed client
+        // can send fractional/NaN coordinates. Never let a lookup throw: an
+        // uncaught exception here used to take down the whole game server.
+        if(!this.grid || !this.grid[y]) {
             return false;
         }
         return this.grid[y][x] === 1;

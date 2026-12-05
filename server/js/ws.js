@@ -84,10 +84,24 @@ WS.worlizeWebSocketConnection = Connection.extend({
             if (!self.listen_callback) return;
             var text = message && message.data !== undefined ? message.data : message;
             if (Buffer.isBuffer(text)) text = text.toString("utf8");
+            // The Dopame WebSocket bridge may deliver non-JSON control frames
+            // (binary/ArrayBuffer ping, empty frames). They are not game
+            // messages; ignore them instead of dropping the player's connection.
+            if (typeof text !== "string") text = String(text);
+            if (text.length === 0 || text === "ping" || text === "pong") return;
+            var parsed;
             try {
-                self.listen_callback(useBison ? BISON.decode(text) : JSON.parse(String(text)));
+                parsed = useBison ? BISON.decode(text) : JSON.parse(text);
             } catch (error) {
-                self.close("Received message was not valid JSON.");
+                log.debug("Ignoring non-JSON WebSocket frame: " + text.slice(0, 80));
+                return;
+            }
+            try {
+                self.listen_callback(parsed);
+            } catch (error) {
+                // A single malformed game message must not take down the whole
+                // server (an uncaught exception here used to crash the app).
+                log.error("Error handling WebSocket message: " + (error && error.message ? error.message : error));
             }
         });
         connection.on("close", function() {
