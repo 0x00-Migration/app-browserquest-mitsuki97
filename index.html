@@ -45,6 +45,8 @@ Mozilla presents an HTML5 mini-MMORPG by Little Workshop http://www.littleworksh
 	<body class="intro upscaled">
     <![endif]-->
 	<body class="intro">
+	    <button id="new-window" type="button">Open another window</button>
+	    <p id="new-window-status" role="status" aria-live="polite"></p>
 	    <noscript>
 	       <div class="alert">
 	           You need to enable JavaScript to play BrowserQuest.
@@ -355,5 +357,6 @@ Mozilla presents an HTML5 mini-MMORPG by Little Workshop http://www.littleworksh
                 var require = { waitSeconds: 60 };
         </script>
         <script data-main="js/home" src="js/lib/require-jquery.js"></script>
+	    <script type="module" src="open-window.js"></script>
 	</body>
 </html>

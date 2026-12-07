@@ -92,6 +92,10 @@ footer, header, hgroup, menu, nav, section {
 	html, body {height:100%;}
 	
 	body {padding:0;margin:0;background:#111;overflow:hidden;image-rendering:-moz-crisp-edges; image-rendering:-webkit-optimize-contrast;border-top:2px solid #707070;}
+
+	#new-window {position:fixed;top:12px;right:16%;z-index:20000;padding:8px 12px;border:2px solid #b58b22;border-radius:3px;background:#27231b;color:#fce045;font-family:'GraphicPixel',sans-serif;font-size:14px;cursor:pointer;}
+	#new-window:hover {background:#40361e;}
+	#new-window:focus-visible {outline:2px solid #fff;outline-offset:2px;}
 	
 	canvas { position:absolute;image-rendering:optimizeSpeed;}
 	#background { background:url('../img/common/loading.png') no-repeat center center, #000;}
@@ -110,6 +114,8 @@ footer, header, hgroup, menu, nav, section {
        /* margin:0 auto;
        display:block;*/
     }
+
+	.intro #foreground { pointer-events:none; }
 
 
 	@media screen and (max-width: 600px) {
