@@ -13,7 +13,7 @@ BrowserQuest is a multiplayer browser game migrated from [mozilla/BrowserQuest](
 
 ## Core acceptance checks
 
-Run each check on a clean Dopame OS with only this app installed. Open the app from the desktop and use a fresh browser profile for each new character when a second identity is needed.
+Run each check on a clean Dopame OS with only this app installed. Open the app from the desktop. App windows share storage, so use **create a new character** in a second game window when a different identity is needed.
 
 1. **Join and move**
    - Enter a name in **Name your character** and select **Play**.
@@ -24,7 +24,7 @@ Run each check on a clean Dopame OS with only this app installed. Open the app f
    - Pick up the dropped item. The weapon or armor icon changes, and the character sprite changes when the item changes the equipped appearance.
 
 3. **See another player move**
-   - Open a second app window and join with a different name.
+   - Select **Open another window** in the upper-right corner of the app. In the new window, select **create a new character**, enter a different name, and join the world.
    - Move either character. Both windows show the other character at its new position without refreshing.
 
 4. **Send chat between players**

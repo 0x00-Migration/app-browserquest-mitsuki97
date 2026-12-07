@@ -100,12 +100,18 @@ module.exports = World = cls.Class.extend({
                 }
             });
 
+            // Dopame migration: keep the upstream zone-scoped broadcast for
+            // movement/combat (onBroadcast). Broadcasting those globally made
+            // each window receive MOVE messages for entities its zone never
+            // spawned, which flooded the client with log.error stack traces
+            // and froze the game when two players met. Chat (onBroadcastToZone)
+            // still goes to the whole world so both windows always receive it.
             player.onBroadcast(function(message, ignoreSelf) {
                 self.pushToAdjacentGroups(player.group, message, ignoreSelf ? player.id : null);
             });
-            
+
             player.onBroadcastToZone(function(message, ignoreSelf) {
-                self.pushToGroup(player.group, message, ignoreSelf ? player.id : null);
+                self.pushBroadcast(message, ignoreSelf ? player.id : null);
             });
     
             player.onExit(function() {
@@ -626,6 +632,10 @@ module.exports = World = cls.Class.extend({
     
     setPlayerCount: function(count) {
         this.playerCount = count;
+        // Dopame migration: upstream only sent the new count to the player who
+        // just joined, so earlier windows kept showing "1 player". With one
+        // shared world every window must see the same player count.
+        this.pushBroadcast(new Messages.Population(this.playerCount, this.playerCount));
     },
     
     incrementPlayerCount: function() {

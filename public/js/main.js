@@ -244,24 +244,23 @@ define(['jquery', 'app'], function($, App) {
             $('#nameinput').attr('value', '');
     		$('#chatbox').attr('value', '');
     		
-        	if(game.renderer.mobile || game.renderer.tablet) {
+            if(game.renderer.mobile || game.renderer.tablet) {
                 $('#foreground').bind('touchstart', function(event) {
                     app.center();
                     app.setMouseCoordinates(event.originalEvent.touches[0]);
                 	game.click();
                 	app.hideWindows();
                 });
-            } else {
-                $('#foreground').click(function(event) {
-                    app.center();
-                    app.setMouseCoordinates(event);
-                    if(game) {
-                	    game.click();
-                	}
-                	app.hideWindows();
-                    // $('#chatinput').focus();
-                });
             }
+
+            $('#foreground').click(function(event) {
+                app.center();
+                app.setMouseCoordinates(event);
+                if(game) {
+            	    game.click();
+            	}
+            	app.hideWindows();
+            });
 
             $('body').unbind('click');
             $('body').click(function(event) {

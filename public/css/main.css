@@ -111,6 +111,8 @@ footer, header, hgroup, menu, nav, section {
        display:block;*/
     }
 
+    .intro #foreground { pointer-events:none; }
+
 
 	@media screen and (max-width: 600px) {
 		
@@ -177,6 +179,8 @@ footer, header, hgroup, menu, nav, section {
 
     #achievements, #achievements li, .coin, #achievement-notification, #coinsparks, .achievement-sharing a, #previous, #next {background:url('../img/1/achievements.png');image-rendering:-moz-crisp-edges;}
     #achievements {font-family:'GraphicPixel'; position:absolute;top:50%;left:50%;z-index:1000;opacity:0;pointer-events:none;-moz-transition:0.25s opacity linear;-webkit-transition:0.4s top ease, 0.4s opacity linear;-o-transition:0.4s top ease, 0.4s opacity linear;-ms-transition:0.4s top ease, 0.4s opacity linear;transition:0.4s top ease, 0.4s opacity linear;}
+    #achievements:not(.active) {display:none;}
+    #achievements.active {display:block;}
     #achievements li {clear:both;position:relative;}
     #achievements li .coin, #achievements li .achievement-name {float:left;}
     #achievements li .coin {opacity:0;}

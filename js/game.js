@@ -705,9 +705,12 @@ function(InfoManager, BubbleManager, Renderer, Map, Animation, Sprite, AnimatedT
             if(id in this.entities) {
                 return this.entities[id];
             }
-            else {
-                log.error("Unknown entity id : " + id, true);
-            }
+            // Dopame migration: a broadcast (chat) or a zone transition can
+            // reference an entity this window never spawned. Upstream called
+            // log.error() with a full stack trace here, which flooded the
+            // console and froze the game when two players were in different
+            // zones. A missing entity is normal here, so stay silent.
+            return null;
         },
 
         connect: function(started_callback) {
@@ -1460,7 +1463,20 @@ function(InfoManager, BubbleManager, Renderer, Map, Animation, Sprite, AnimatedT
                 self.client.onChatMessage(function(entityId, message) {
                     var entity = self.getEntityById(entityId);
                     self.createBubble(entityId, message);
-                    self.assignBubbleTo(entity);
+                    // Dopame migration: a chat broadcast can reach a window
+                    // whose zone group never spawned the sender, so the entity
+                    // may be missing here. When that happens, place the bubble
+                    // in a fixed visible spot instead of letting
+                    // assignBubbleTo() throw on undefined (which froze the
+                    // game) or leaving it unpositioned at 0,0.
+                    if(entity) {
+                        self.assignBubbleTo(entity);
+                    } else {
+                        var orphan = self.bubbleManager.getBubbleById(entityId);
+                        if(orphan) {
+                            $(orphan.element).css('left', '50%').css('top', '12px');
+                        }
+                    }
                     self.audioManager.playSound("chat");
                 });
             
