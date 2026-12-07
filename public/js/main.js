@@ -2,6 +2,11 @@
 define(['jquery', 'app'], function($, App) {
     var app, game;
 
+    // Dopame migration: expose the live app/game instances so the acde:actions
+    // handlers can drive the game for the system agent.
+    window.bqApp = function() { return app }
+    window.bqGame = function() { return game }
+
     var initApp = function() {
         $(document).ready(function() {
         	app = new App();

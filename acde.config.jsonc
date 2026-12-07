@@ -50,5 +50,68 @@
   // requests: the private requests the app accepts (another app calls open('my-app', { kind: '<name>' }));
   // schemes: the URL schemes whose links it opens (lower case, without the colon).
   "requests": ["new-game-window"],
-  "schemes": []
+  "schemes": [],
+  // Dopame migration: actions the system agent (总管) can call to drive the
+  // game. Each covers a core feature; handlers live in actions.js.
+  "actions": [
+    {
+      "name": "join_world",
+      "description": "以指定名字创建角色并进入 BrowserQuest 世界（核心功能 1：输入名字进地图）。返回角色名、ID 和出生坐标。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string", "description": "角色名字，1-15 个字符" }
+        },
+        "required": ["name"]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "started": { "type": "boolean" },
+          "name": { "type": "string" },
+          "playerId": { "type": "number" },
+          "x": { "type": "number" },
+          "y": { "type": "number" },
+          "hitPoints": { "type": "number" }
+        }
+      },
+      "annotations": { "toolRisk": "risky" }
+    },
+    {
+      "name": "send_chat",
+      "description": "以当前角色向同一世界的所有窗口发送聊天消息（核心功能 4：聊天消息两边都收到）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "message": { "type": "string", "description": "聊天文本，最多 60 字符" }
+        },
+        "required": ["message"]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "sent": { "type": "boolean" },
+          "message": { "type": "string" },
+          "from": { "type": "string" },
+          "visibleLocally": { "type": "boolean" }
+        }
+      },
+      "annotations": { "toolRisk": "risky" }
+    },
+    {
+      "name": "get_world_state",
+      "description": "读取当前世界状态：角色名、人数、其它玩家的位置与装备（核心功能 3：两个窗口看见对方）。只读，不修改游戏。",
+      "inputSchema": { "type": "object", "properties": {} },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "started": { "type": "boolean" },
+          "playerCount": { "type": "number" },
+          "me": { "type": "object" },
+          "others": { "type": "array", "items": { "type": "object" } }
+        }
+      },
+      "annotations": { "toolRisk": "readOnly", "readOnly": true }
+    }
+  ]
 }

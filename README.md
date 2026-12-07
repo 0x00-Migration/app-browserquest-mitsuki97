@@ -35,6 +35,21 @@ Run each check on a clean Dopame OS with only this app installed. Open the app f
    - Leave one character near hostile monsters until its health reaches zero.
    - The death screen appears. Click the red **REVIVE** button; the character returns to the world and can move again.
 
+## System agent actions (总管能调用)
+
+The app declares three actions in `acde.config.jsonc`; the handlers live in `actions.js` and are registered with `acde:actions`. Each maps to a core feature. Test locally with `acdev action browserquest <name> '<json>' --session vm`.
+
+| Action | Core feature it covers | Test data | Expected result |
+|---|---|---|---|
+| `join_world` | #1 Enter a name, join the map | `{"name":"AgentHero"}` | `{"ok":true,"output":{"started":true,"name":"AgentHero","playerId":<n>,"hitPoints":80,"x":<n>,"y":<n>}}` — a live character appears in the world |
+| `get_world_state` | #3 Two windows see each other | `{}` | `{"ok":true,"output":{"started":true,"playerCount":<n>,"me":{...},"others":[{name,x,y,weapon,armor},...]}}` — read-only; lists every other player in the shared world |
+| `send_chat` | #4 Chat reaches both windows | `{"message":"HelloFromAgent"}` | `{"ok":true,"output":{"sent":true,"from":"AgentHero","message":"HelloFromAgent"}}` — a chat bubble appears in every window of the shared world |
+
+Notes:
+- `join_world` and `send_chat` are marked `risky` (they change game state); `get_world_state` is `readOnly`.
+- The three local windows share one game world through a unix socket in the app data directory, so state read from one window reflects all players.
+- Actions are registered only when the page has finished loading; calling one early returns `{"error":{"code":"not_ready",...}}` (the agent opens the app automatically and can retry).
+
 ## Build and check
 
 The project uses Bun and acdev. Run `bun install --frozen-lockfile`, `bun run check`, and `bun run build`. The Linux GitHub Actions workflow runs the same check and build and uploads the package artifact.
