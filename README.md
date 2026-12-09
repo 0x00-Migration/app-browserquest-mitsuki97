@@ -75,16 +75,19 @@ Run each check on a clean Dopame OS with only this app installed. Open the app f
 
 ### 能调用 — declared actions
 
-The app declares three actions in `acde.config.jsonc`; handlers live in `actions.js` and are registered with `acde:actions`. Test locally with `acdev action browserquest <name> '<json>' --session vm`.
+The app declares five actions in `acde.config.jsonc`; handlers live in `actions.js` and are registered with `acde:actions`. Test locally with `acdev action browserquest <name> '<json>' --session vm`.
 
 | Action | Core feature it covers | Test data | Expected result |
 |---|---|---|---|
 | `join_world` | #1 Enter a name, join the map | `{"name":"AgentHero"}` | `{"ok":true,"output":{"started":true,"name":"AgentHero","playerId":<n>,"hitPoints":80,"x":<n>,"y":<n>}}` — a live character appears in the world |
 | `get_world_state` | #3 Two windows see each other | `{}` | `{"ok":true,"output":{"started":true,"playerCount":<n>,"me":{...},"others":[{name,x,y,weapon,armor},...]}}` — read-only; lists every other player in the shared world |
 | `send_chat` | #4 Chat reaches both windows | `{"message":"HelloFromAgent"}` | `{"ok":true,"output":{"sent":true,"from":"AgentHero","message":"HelloFromAgent"}}` — a chat bubble appears in every window of the shared world |
+| `pickup_nearby_item` | #2 Get and equip gear | `{}` (or `{"itemId":"<visible item id>"}`) | `{"ok":true,"output":{"pickedUp":true,"itemId":"<n>","itemType":"weapon\|armor","before":"sword1","after":"sword2","equipped":"sword2"}}` — the character walks to a visible drop via the game's own click handler, picks it up, and the equipped name changes; all windows see the change |
+| `player_respawn` | #5 Respawn after death | `{}` | `{"ok":true,"output":{"revived":true,"name":"AgentHero","hitPoints":80,"x":<n>,"y":<n>,"canContinue":true}}` — a hostile mob kills the player via server-authoritative HURT messages, the death screen appears, the real REVIVE button is clicked, and the revived character can move on |
 
 Notes:
-- `join_world` and `send_chat` are marked `risky` (they change game state); `get_world_state` is `readOnly`.
+- `join_world`, `send_chat`, `pickup_nearby_item` and `player_respawn` are marked `risky` (they change game state); `get_world_state` is `readOnly`.
+- `pickup_nearby_item` needs a visible weapon/armor drop in the current zone; it tries each visible item closest-first. `player_respawn` needs a hostile mob in the current zone.
 - All three were verified in a Dopame guest with `acdev action ... --session vm`.
 - The three local windows share one game world through a unix socket, so state read from one window reflects all players.
 - Actions are registered only when the page has finished loading; calling one early returns `{"error":{"code":"not_ready",...}}` (the agent opens the app automatically and can retry).
@@ -98,6 +101,15 @@ The character name field (`Name your character`), the **Play** button, the chat 
 - Background music is absent (upstream tracks are not in the source snapshot); sound effects work.
 - Dopame windows share one `localStorage` slot with a single character record. A second window therefore shows "Load your character" with the first character's name; use **create a new character** to create a different identity. Closing and reopening keeps the last saved character.
 - `acdev push` only overlays a build for development; use the normal package install path when verifying persistence across restarts.
+
+## Tips for the evaluation agent (read before checking core features)
+
+These are preconditions observed in a real Dopame guest, not extra dependencies:
+
+1. **Two-window checks (#3, #4)** — both characters must be in the **same zone** (same `gridY`) to see each other. Use **Open another window** in the first window, then **create a new character** in the second; if the two characters spawn in different zones, move one toward the other until both show `2 players in your instance` before checking movement/chat. Count windows with `acdev webs --session vm`, not the "Window request sent" status text.
+2. **Gear check (#2)** — click a visible item drop, not just the monster; the equipped weapon/armor name changes (`sword1 → sword2`) and the sprite updates. If mouse pathfinding is unreliable, the declared `pickup_nearby_item` action drives the same game click handler deterministically.
+3. **Death/respawn check (#5)** — let a hostile mob kill the character (server-authoritative), then click the red **REVIVE** button. Changing only client-side HP is not a valid death; the declared `player_respawn` action performs the whole flow.
+4. **Window size** — the second window may start at 800×600, which hides the character parchment. The app requests 1024×768 via `setBounds`; if the parchment is missing, resize the window before creating the character.
 
 ## AI tools
 

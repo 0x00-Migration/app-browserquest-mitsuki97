@@ -76,6 +76,89 @@ actions.handle('send_chat', async (args) => {
     }
 })
 
+// Core feature 2: walk to a nearby weapon/armor drop and pick it up.
+// Drives the real game click handler (makePlayerGoToItem -> onStopPathing
+// pickup), so the equipped appearance and the shared world both update.
+actions.handle('pickup_nearby_item', async (args) => {
+    const game = getGame()
+    if (!game || !game.started || !game.player) return fail('not_started', 'Join the world first')
+    const before = game.player.weaponName || game.player.armorName || ''
+    const items = Object.values(game.entities || {}).filter((e) =>
+        e && (e.type === 'weapon' || e.type === 'armor') && e.gridX !== undefined)
+    if (!items.length) return fail('no_item', 'No weapon or armor drop is visible nearby')
+    // Try every visible item (closest first) until one is actually picked up.
+    // Some drops sit behind obstacles, so a single click path can fail.
+    const me = game.player
+    items.sort((a, b) =>
+        (Math.abs(a.x - me.x) + Math.abs(a.y - me.y)) -
+        (Math.abs(b.x - me.x) + Math.abs(b.y - me.y)))
+    if (typeof args.itemId !== 'undefined') {
+        const picked = items.find((e) => String(e.id) === String(args.itemId))
+        if (!picked) return fail('not_found', 'No visible item with that id')
+        items.length = 0
+        items.push(picked)
+    }
+    const r = game.renderer
+    const tilePx = r.tilesize * r.getScaleFactor()
+    for (const target of items) {
+        // game.click() uses game.mouse in renderer pixels; getMouseGridPosition()
+        // converts them back to tiles with the camera offset and tile scale.
+        game.mouse.x = (target.gridX - r.camera.gridX) * tilePx + tilePx / 2
+        game.mouse.y = (target.gridY - r.camera.gridY) * tilePx + tilePx / 2
+        game.previousClickPosition = {}
+        game.click()
+        const deadline = Date.now() + 12000
+        while (Date.now() < deadline) {
+            const p = game.player
+            const now = p ? (p.weaponName || p.armorName || '') : ''
+            if (now && now !== before) {
+                return { ok: true, output: {
+                    pickedUp: true, itemId: target.id, itemType: target.type,
+                    before: before, after: now, equipped: now,
+                } }
+            }
+            await new Promise((resolve) => setTimeout(resolve, 100))
+        }
+    }
+    return fail('timeout', 'No reachable item could be picked up in time')
+})
+
+// Core feature 5: let a hostile mob kill the player (server-authoritative
+// HURT messages), then click the real REVIVE button and confirm play resumes.
+actions.handle('player_respawn', async () => {
+    const game = getGame()
+    if (!game || !game.started || !game.player) return fail('not_started', 'Join the world first')
+    // Mob kinds are RAT..DEATHKNIGHT (2..14). Entity objects don't carry a
+    // `weaponLevel` field, so match on kind only (players are kind 1, NPCs 40+).
+    const mob = Object.values(game.entities || {}).find((e) => e && e.kind >= 2 && e.kind <= 14)
+    if (!mob) return fail('no_mob', 'No hostile mob is visible to cause death')
+    const nameBefore = game.player.name
+    // HURT = Types.Messages.HURT (9); client.sendMessage handles BISON/JSON.
+    for (let i = 0; i < 80; i++) game.client.sendMessage([9, mob.id])
+    const deadDeadline = Date.now() + 10000
+    while (Date.now() < deadDeadline) {
+        if (document.body.classList.contains('death')) break
+        await new Promise((r) => setTimeout(r, 100))
+    }
+    if (!document.body.classList.contains('death')) return fail('timeout', 'Death screen did not appear')
+    // Click the real revive control (main.js -> game.restart()).
+    const revive = document.getElementById('respawn')
+    if (!revive) return fail('no_revive', 'REVIVE button not found')
+    revive.click()
+    const aliveDeadline = Date.now() + 12000
+    while (Date.now() < aliveDeadline) {
+        const p = game.player
+        if (p && !p.isDead && p.hitPoints > 0 && !document.body.classList.contains('death')) {
+            return { ok: true, output: {
+                revived: true, name: p.name || nameBefore, hitPoints: p.hitPoints,
+                x: p.x, y: p.y, canContinue: true,
+            } }
+        }
+        await new Promise((r) => setTimeout(r, 150))
+    }
+    return fail('timeout', 'The character did not revive in time')
+})
+
 // Core feature 3: read the shared world state (players, equipment, health).
 // readOnly - the system agent can call this freely.
 actions.handle('get_world_state', async () => {

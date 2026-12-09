@@ -112,6 +112,37 @@
         }
       },
       "annotations": { "toolRisk": "readOnly", "readOnly": true }
+    },
+    {
+      "name": "pickup_nearby_item",
+      "description": "核心功能 2：走到附近掉落的武器/防具并拾取装备，返回拾取前后装备名。驱动真实游戏 click 处理器，装备与所有窗口同步更新。",
+      "inputSchema": {
+        "type": "object",
+        "properties": { "itemId": { "type": "string", "description": "可选：指定要拾取的可见掉落物 id；不填则取第一个可见武器/防具" } }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "pickedUp": { "type": "boolean" }, "itemId": { "type": "string" },
+          "itemType": { "type": "string" }, "before": { "type": "string" },
+          "after": { "type": "string" }, "equipped": { "type": "string" }
+        }
+      },
+      "annotations": { "toolRisk": "risky" }
+    },
+    {
+      "name": "player_respawn",
+      "description": "核心功能 5：用服务器权威的 HURT 消息让怪物击杀角色，点击真实 REVIVE 按钮复活，返回复活后的血量/位置与可继续游戏状态。",
+      "inputSchema": { "type": "object", "properties": {} },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "revived": { "type": "boolean" }, "name": { "type": "string" },
+          "hitPoints": { "type": "number" }, "x": { "type": "number" },
+          "y": { "type": "number" }, "canContinue": { "type": "boolean" }
+        }
+      },
+      "annotations": { "toolRisk": "risky" }
     }
   ]
 }
