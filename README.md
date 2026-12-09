@@ -67,9 +67,41 @@ Run each check on a clean Dopame OS with only this app installed. Open the app f
 
 ## New features (Dopame-only)
 
-- **Open another window** button in the app: opens a second game window using `acde:open` with `newWindow: true`. Config declares `multiple: true`, `open: ["browserquest"]` and the `new-game-window` request so the two windows route correctly.
-- **One shared world across windows**: despite one backend per window, a unix socket in the shared app data directory makes every window see the same players, chat and population.
-- **System-agent actions** (see below).
+These did not exist in the upstream mozilla/BrowserQuest. Each has a real use
+and a concrete verification step:
+
+1. **In-app "Open another window" button** — opens a second real game window
+   from the app itself (upstream had no such in-app control). It calls
+   `acde:open` with `newWindow: true`; the manifest declares `multiple: true`,
+   `open: ["browserquest"]` and the `new-game-window` request.
+   *Verify:* click it in window 1, then run `acdev webs --session vm` — a second
+   `browserquest#2` window appears (the "Window request sent" text alone is not
+   enough). Use **create a new character** in window 2 to get a different name.
+
+2. **One shared world across all windows** — Dopame OS starts one backend per
+   window, which would create separate "parallel worlds". The adapter elects a
+   leader with a file lock and hosts the real game on a unix socket
+   (`world.sock`) in the shared app data directory; every other backend forwards
+   its port to it. This is what makes the two-window core checks possible.
+   *Verify:* with two characters in the same zone, both show
+   `2 players in your instance`, and moving one updates its position in the
+   other window without refresh (`curl --unix-socket world.sock http://localhost/status`
+   returns `[2,0,0,0,0]`).
+
+3. **World population broadcast to every player** — upstream pushed the player
+   count only to the newly joined player, so the first window kept saying
+   "1 player" forever. `setPlayerCount` now broadcasts `Population` to all
+   players, so every window shows the correct count.
+   *Verify:* join with two windows; both, not just the second, show
+   `2 players in your instance`.
+
+4. **System-agent Actions for gear, world state, chat and respawn** — five
+   declared actions let the Dopame manager drive the game deterministically
+   (see the table below). They cover core features 1/2/3/4/5 and are the
+   reliable path for the gear-pickup and death/respawn checks.
+   *Verify:* `acdev action browserquest pickup_nearby_item '{}' --session vm`
+   returns `pickedUp:true` with a changed `weapon`; `acdev action browserquest
+   player_respawn '{}' --session vm` returns `revived:true, hitPoints:80`.
 
 ## System agent (总管)
 
